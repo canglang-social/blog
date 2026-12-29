@@ -4,8 +4,7 @@ title: RAGX — RAG over financial filings, with the quality measured
 tagline: Ask a corporate annual report a question, get a cited answer you can verify.
 stack: TypeScript · Next.js 15 / React 19 · Postgres + pgvector · Docker · Terraform · Kubernetes (GKE)
 metric: 0.97 retrieval · 0.98 answer accuracy
-metricNote: on a 45-case eval it scores itself — live on GKE, behind a CI pipeline that blocks any deploy scoring below 0.90.
-demoUrl: https://ragx.felixhan.dev
+metricNote: historical results on a 45-case eval — previously deployed on GKE, with a CI gate blocking deploys below 0.90.
 repoUrl: https://github.com/canglang-social/ragx
 order: 1
 gallery: {
@@ -86,8 +85,8 @@ project is that scoreboard climbing:
 
 ![The RAGX eval dashboard: every run scored on retrieval and answer accuracy against the same 45 cases.](../../assets/projects/ragx-eval-dashboard.png)
 
-_The live [`/eval` dashboard](https://ragx-rosy.vercel.app/eval) — every change
-scored against the same 45 cases._
+_The evaluation dashboard during the project — every change scored against
+the same 45 cases._
 
 **I treated tables as the boss fight.** The biggest jump (0.82 → 0.97
 retrieval) came from rewriting each numeric table row into a search-friendly
@@ -119,12 +118,12 @@ tuned by hand — `timeoutSec: 120` — is there because cross-document queries
 - **Retrieval 0.97, answer accuracy 0.98** on the 45-case eval — including all
   three "the answer isn't in the documents" cases, where the system says *I
   don't know* instead of hallucinating.
-- **Deployed and public** on GKE Autopilot (Vercel kept as a mirror): ~10k
+- **Previously deployed** on GKE Autopilot (with a Vercel mirror): ~10k
   chunks across four real filings (Berkshire Hathaway, JPMorgan, Microsoft,
   Costco).
 - **Citations are non-negotiable** — an uncited answer is a failed answer by
   definition — and the system is wrapped as an MCP tool, so any agent can call
-  it directly.
+  it directly when the service is running.
 - 2,866 lines of TypeScript, 77 commits, three weeks.
 
 ## What I'd do differently
