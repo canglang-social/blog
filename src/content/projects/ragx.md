@@ -3,8 +3,8 @@ name: RAGX
 title: RAGX — RAG over financial filings, with the quality measured
 tagline: Ask a corporate annual report a question, get a cited answer you can verify.
 stack: TypeScript · Next.js 15 / React 19 · Postgres + pgvector · Docker · Terraform · Kubernetes (GKE)
-metric: 0.97 retrieval · 0.98 answer accuracy
-metricNote: historical results on a 45-case eval — previously deployed on GKE, with a CI gate blocking deploys below 0.90.
+metric: 39/40 retrieval hits · 44/45 correct answers
+metricNote: historical results — 39/40 retrieval hits and 44/45 correct answers; previously deployed on GKE, with a CI gate blocking deploys below 0.90.
 repoUrl: https://github.com/canglang-social/ragx
 order: 1
 gallery: {
@@ -29,8 +29,8 @@ gallery: {
       "zh": "让长篇报告和密集财务表格中的事实更容易被找到、核对。"
     },
     "contribution": {
-      "en": "I built a retrieval and answer evaluation harness, table-row descriptions for search, and a deployment pipeline gated by evaluation results. The published case study reports retrieval of 0.97 and answer accuracy of 0.98 on 45 cases.",
-      "zh": "我构建了检索与答案评测、面向搜索的表格行描述，以及以评测结果把关的部署流程。已发布案例记录：在 45 个测试案例上，检索得分为 0.97，答案准确率为 0.98。"
+      "en": "I built a retrieval and answer evaluation harness, table-row descriptions for search, and a deployment pipeline gated by evaluation results. The final stack reported retrieval hit@k on 39 of 40 retrieval-scored cases and 44 correct answers out of 45 in the historical evaluation.",
+      "zh": "我构建了检索与答案评测、面向搜索的表格行描述，以及以评测结果把关的部署流程。历史评测中，最终方案在 40 个计入检索评测的案例中命中 39 个（hit@k），在 45 个回答评测案例中答对 44 个。"
     },
     "milestones": [
       {
@@ -77,21 +77,25 @@ numeric and unambiguous, so the score is honest.
 metrics, kept deliberately separate: did retrieval put every needed fact in
 front of the model, and was the final answer actually right (numeric-tolerant
 matching, refusal detection, and an LLM judge for free-form answers). The whole
-project is that scoreboard climbing:
+project is that scoreboard climbing. The historical report displayed these
+retrieval / answer scores across configurations (not a single-feature controlled
+comparison):
 
 > 0.63 / 0.78 baseline → 0.72 / 0.82 hybrid + query decomposition →
-> 0.85 / 0.87 contextual retrieval + reranker → **0.97 / 0.98** with table-row
-> descriptions.
+> 0.85 / 0.87 contextual retrieval + reranker → **0.97 / 0.98** final deployed
+> stack: table-row descriptions + different embedder and reranker.
 
 ![The RAGX eval dashboard: every run scored on retrieval and answer accuracy against the same 45 cases.](../../assets/projects/ragx-eval-dashboard.png)
 
 _The evaluation dashboard during the project — every change scored against
 the same 45 cases._
 
-**I treated tables as the boss fight.** The biggest jump (0.82 → 0.97
-retrieval) came from rewriting each numeric table row into a search-friendly
-sentence at ingest time — the sentence gets embedded, the raw row is kept for
-grounding and citation. That single idea is what made the numbers findable.
+**I treated tables as the boss fight.** At ingest time, each numeric table row
+is rewritten into a search-friendly sentence — the sentence gets embedded,
+the raw row is kept for grounding and citation. The final stack reported 39
+retrieval hits out of 40 and 44 correct answers out of 45. The published
+comparison with the prior deployed stack also changes the embedder and
+reranker, so it does not isolate the effect of row descriptions.
 
 **Swappable seams instead of a framework.** Embedder, vector store, generator,
 reranker, and planner are all interfaces with mock and real implementations, so
@@ -102,7 +106,7 @@ orchestration until the eval proved I needed it — it never did.
 
 **The CI pipeline runs the 45-case eval before every rollout** — below a 0.90
 floor on either metric, the deploy stops and production keeps the old version.
-A change that regresses retrieval quality never reaches users — that's the
+The gate blocks rollouts below that floor, not every regression — that's the
 MLOps claim, not just DevOps. (0.90, not today's score: LLM output varies run
 to run, and a gate that cries wolf gets disabled.)
 
@@ -115,9 +119,9 @@ tuned by hand — `timeoutSec: 120` — is there because cross-document queries
 
 ## Results
 
-- **Retrieval 0.97, answer accuracy 0.98** on the 45-case eval — including all
-  three "the answer isn't in the documents" cases, where the system says *I
-  don't know* instead of hallucinating.
+- **39/40 retrieval-scored cases hit (hit@k), 44/45 answers correct** in the
+  historical evaluation. All three "the answer isn't in the documents" cases
+  passed: the system said *I don't know* instead of hallucinating.
 - **Previously deployed** on GKE Autopilot (with a Vercel mirror): ~10k
   chunks across four real filings (Berkshire Hathaway, JPMorgan, Microsoft,
   Costco).
